@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekloge · artesania para o banho</title>
+<meta name="description" content="Ekloge, artesania para o banho. Sabonetes feitos à mão em pequenos lotes; a primeira coleção, Litorais, guarda seis praias do mundo em manteiga vegetal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&amp;family=Jost:wght@300;400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+body{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+a{color:#2E3A40}a:hover{color:#2F5E66}
+:root{--accent:#8E6BA8}
+.rail{position:fixed;right:clamp(6px,2vw,28px);top:50%;transform:translateY(-50%);z-index:9999;padding:8px 4px;border-radius:32px;background:rgba(255,255,255,.46);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto}
+.rail .track{position:absolute;top:30px;bottom:30px;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:#C3CACD}
+.rail .fill{position:absolute;left:0;right:0;top:0;height:calc(var(--c,0) / 7 * 100%);border-radius:2px;background:var(--accent)}
+.rail .bead{position:absolute;left:50%;top:calc(var(--c,0) / 7 * 100%);width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 2px var(--accent),0 0 12px var(--accent);opacity:0;transform:scale(.4);transition:opacity .25s ease,transform .25s ease}
+.rail.moving .bead{opacity:1;transform:scale(1)}
+.rail .dot{position:relative;z-index:1;width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;--t:0;--a:0}
+.rail .pin{position:relative;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4F6F7 0%,#B9C1C5 75%,#9AA4A9 100%);box-shadow:0 1px 3px rgba(0,0,0,.18);opacity:calc(1 - var(--t));transform:scale(calc(1 + var(--t) * .9))}
+.rail .pin-on{position:absolute;inset:0;border-radius:50%;background:var(--accent);box-shadow:inset 0 2px 2px rgba(255,255,255,.45),inset 0 -2px 2px rgba(0,0,0,.2),0 0 8px color-mix(in srgb,var(--accent) 55%,transparent);opacity:var(--a)}
+.rail .ring{position:absolute;left:2px;top:2px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FFFFFF 0%,#E6EAEC 55%,#B5BEC2 100%);box-shadow:0 3px 10px rgba(30,40,45,.28),inset 0 -1px 2px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;opacity:var(--t);transform:scale(calc(.3 + var(--t) * .7));pointer-events:none}
+.rail .core{width:27px;height:27px;border-radius:50%;background:var(--accent);box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.22);color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.rail .core svg{transform:rotate(calc((1 - var(--t)) * -120deg)) scale(calc(.5 + var(--t) * .5))}
+.rail.moving .ring{box-shadow:0 3px 10px rgba(30,40,45,.28),inset 0 -1px 2px rgba(0,0,0,.14),0 0 0 calc(var(--t) * 6px) color-mix(in srgb,var(--accent) 22%,transparent)}
+.rail .dot:hover .pin{transform:scale(calc(1.3 + var(--t) * .6))}
+.rail .dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:50%}
+@media (max-width: 700px){.rail{right:2px!important;transform:translateY(-50%) scale(.72)!important;transform-origin:right center}section[data-sec]{padding-right:46px!important}}
+.buy{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+.buy .add{min-height:52px;width:100%;border:1px solid #2E3A40;background:#2E3A40;color:#FFFFFF;font:inherit;font-size:15px;font-weight:400;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .25s ease,color .25s ease}
+.buy .add:hover{background:#1F282C}
+.buy .add .ok{display:none}
+.in-cart .buy .add{background:transparent;color:#2E3A40}
+.in-cart .buy .add:hover{background:#F3EFEA}
+.in-cart .buy .add .ok{display:block}
+.buy .qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;height:44px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+.in-cart .buy .qty{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease,transform .3s ease,visibility 0s}
+.buy .qty button{width:44px;height:44px;border:1px solid #CDC5BA;background:#FFFFFF;color:#2E3A40;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.buy .qty button:hover{border-color:#2E3A40}
+.buy .count{text-align:center;font-size:15px;white-space:nowrap}
+.bag{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#2E3A40}
+.bag-n{position:absolute;right:0;top:2px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:400;line-height:20px;text-align:center;transform:scale(0);transition:transform .25s ease}
+.bag.has .bag-n{transform:scale(1)}
+.bag.bump .bag-n{animation:bump .35s ease}
+@keyframes bump{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion: reduce){.buy .qty,.bag-n{transition:none}.bag.bump .bag-n{animation:none}}
+.has-img .chip{display:none}
+.f1-ok [data-sun]{display:none}.f3-ok [data-foam]{display:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #2E3A40;outline-offset:3px}
+</style>
+</head>
+<body>
+<div style="position: relative; background: #F6EAE3; color: #2E3A40; font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif; font-weight: 300; font-size: 17px; line-height: 1.6; overflow-x: clip">
+
+<!-- Cena da praia (fundo em camadas: F1 céu, F2 mar, F3 areia) -->
+<div aria-hidden="true" style="position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none">
+<div data-layer="img/f1-ceu" data-pos="center 55%" style="position: absolute; left: 0; right: 0; top: -6%; bottom: 0; background: linear-gradient(180deg, #C6DAEC 0%, #D9E2F0 30%, #F1DCD8 64%, #F9ECE3 100%); background-size: cover; background-position: center; transform: translate3d(0, calc(var(--sky, 0) * -5%), 0)"></div>
+<div data-sun style="position: absolute; right: 16%; top: 20%; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(255,247,238,0.95) 0%, rgba(255,236,222,0.55) 38%, rgba(255,236,222,0) 70%); transform: translate3d(0, calc(var(--sky, 0) * 140px), 0)"></div>
+<div data-layer="img/f2-mar" data-pos="center top" style="position: absolute; left: 0; right: 0; bottom: 0; height: 58%; background: repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 26px, rgba(255,255,255,0.28) 26px 27px), linear-gradient(180deg, #9ECDD2 0%, #B4DCDA 38%, #D2EBE4 100%); background-size: cover; background-position: center top; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 2.5%); mask-image: linear-gradient(180deg, transparent 0, #000 2.5%); transform: translate3d(0, calc((1 - var(--sea, 0)) * 100%), 0)"></div>
+<div data-layer="img/f3-areia" data-pos="center 76%" style="position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(180deg, #EFE3D4 0%, #F3E6D6 30%, #E9D4BD 100%); background-size: cover; background-position: center top; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%); mask-image: linear-gradient(180deg, transparent 0, #000 14%); transform: translate3d(0, calc((1 - var(--sand, 0)) * 100%), 0)">
+<svg data-foam width="100%" height="70" viewBox="0 0 1440 70" preserveAspectRatio="none" style="position: absolute; left: 0; top: 6%; display: block"><path d="M0 30 C 180 10, 320 48, 520 28 S 880 8, 1080 30 S 1340 46, 1440 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"></path><path d="M0 48 C 200 34, 380 62, 600 46 S 960 30, 1180 50 S 1380 58, 1440 44" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.55"></path></svg>
+</div>
+</div>
+<div style="position: relative; z-index: 1">
+
+<!-- Cabeçalho -->
+<header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 22px max(5vw, 20px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px">
+<div style="display: flex; align-items: center; gap: 14px 16px; flex-wrap: wrap">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="#2E3A40" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34C8 19.5 19 10.5 32.5 11C47 11.5 56.5 21 56 33.5C55.5 47 45 54.5 31.5 54C17.5 53.5 8 47 8 34Z"></path><text x="32" y="33.5" text-anchor="middle" dominant-baseline="central" font-family="Cormorant Garamond, Georgia, serif" font-weight="300" font-size="29" fill="#2E3A40" stroke="none">E</text></svg><span aria-label="Ekloge" style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: 28px; line-height: 1; letter-spacing: 0.3em; margin-right: 10px">EKLOGE</span>
+<span style="font-size: 13px; color: #5E6B70">artesania para o banho</span>
+</div>
+<div class="bag" role="status" aria-label="Carrinho vazio"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg><span class="bag-n" aria-hidden="true">0</span></div>
+</div>
+</header>
+
+<!-- Abertura -->
+<section id="inicio" data-sec="inicio" style="min-height: 760px; display: flex; align-items: center">
+<div style="max-width: 1240px; margin: 0 auto; width: 100%; padding: clamp(48px, 7vw, 104px) max(5vw, 20px) clamp(64px, 8vw, 120px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 32px 72px; align-items: end">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(44px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance">O banho como ritual, feito à mão.</h1>
+<div style="display: flex; flex-direction: column; gap: 28px; max-width: 460px">
+<p style="margin: 0; font-size: 18px; color: #4A565B">Sabonetes artesanais em pequenos lotes numerados, com matéria pura e tempo. Nossa primeira coleção, Litorais, guarda seis praias do mundo em manteiga vegetal.</p>
+<span style="font-size: 14px; color: #5E6B70">Role para descer do céu até a areia</span>
+</div>
+</div>
+</section>
+
+<!-- Manifesto -->
+<section id="manifesto" data-sec="manifesto" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 72px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(28px, 3vw, 40px); line-height: 1.2; grid-column: 1 / -1; max-width: 960px">O banho é o primeiro ritual do dia. Merece objetos feitos com o cuidado de uma peça de arte: matéria pura, gesto lento e nenhum excesso.</p>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 22px">
+<h2 style="margin: 0 0 8px; font-weight: 400; font-size: 17px">Só manteigas vegetais</h2>
+<p style="margin: 0; color: #4A565B">Karité, cacau, manga, cupuaçu, murumuru e illipê formam a base de cada barra. Uma espuma densa e cremosa, que não resseca a pele.</p>
+</div>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 22px">
+<h2 style="margin: 0 0 8px; font-weight: 400; font-size: 17px">A cor vem da terra</h2>
+<p style="margin: 0; color: #4A565B">Os tons de mar, rocha e areia nascem de argilas e micas minerais, misturados à mão. Não há duas barras iguais no mesmo lote.</p>
+</div>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 22px">
+<h2 style="margin: 0 0 8px; font-weight: 400; font-size: 17px">Tempo de cura</h2>
+<p style="margin: 0; color: #4A565B">Cada lote descansa semanas antes de sair do atelier. A barra fica mais firme, dura mais e revela o perfume por inteiro.</p>
+</div>
+</div>
+</section>
+
+<!-- Coleção -->
+<section id="colecao" data-sec="colecao" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 48px; margin-bottom: 48px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">Coleção Litorais</h2>
+<p style="margin: 0; max-width: 440px; color: #4A565B">A primeira coleção Ekloge. Seis barras, seis coordenadas: cada uma une uma manteiga vegetal a um perfume composto a partir da paisagem.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 28px">
+
+<article data-sku="Navagio" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/02-sabonete-navagio" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 02: sabonete Navagio" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #EAF5F3, #BFE0DC); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 02 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">37°51′ N · 20°37′ E</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Navagio</h3>
+<span style="color: #4A565B">Zakynthos, Grécia</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de karité</span>
+<span style="color: #4A565B">Figo verde, sal marinho e cipreste</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Navagio"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Navagio"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+<article data-sku="Anse Source d’Argent" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/03-sabonete-anse-source-dargent" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 03: sabonete Anse Source d'Argent" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #F6ECE9, #DCC9C4); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 03 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">4°22′ S · 55°50′ E</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Anse Source d’Argent</h3>
+<span style="color: #4A565B">La Digue, Seychelles</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de cacau</span>
+<span style="color: #4A565B">Baunilha Bourbon, coco e frangipani</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Anse Source d’Argent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Anse Source d’Argent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+<article data-sku="Pink Sands" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/04-sabonete-pink-sands" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 04: sabonete Pink Sands" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #FBEDEF, #F0C9CF); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 04 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">25°30′ N · 76°38′ W</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Pink Sands</h3>
+<span style="color: #4A565B">Harbour Island, Bahamas</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de manga</span>
+<span style="color: #4A565B">Hibisco, goiaba rosa e flor de sal</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Pink Sands"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Pink Sands"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+<article data-sku="Baía do Sancho" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/05-sabonete-baia-do-sancho" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 05: sabonete Baía do Sancho" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #EDF4EB, #C6DCC8); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 05 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">3°51′ S · 32°26′ W</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Baía do Sancho</h3>
+<span style="color: #4A565B">Fernando de Noronha, Brasil</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de cupuaçu</span>
+<span style="color: #4A565B">Capim-santo, folha de pitanga e maresia</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Baía do Sancho"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Baía do Sancho"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+<article data-sku="Positano" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/06-sabonete-positano" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 06: sabonete Positano" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #FBF5E4, #EBD9A9); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 06 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">40°37′ N · 14°29′ E</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Positano</h3>
+<span style="color: #4A565B">Costa Amalfitana, Itália</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de murumuru</span>
+<span style="color: #4A565B">Limão-siciliano, neroli e alecrim</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Positano"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Positano"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+<article data-sku="Whitehaven" style="background: #FFFFFF; border: 1px solid rgba(46,58,64,0.08); display: flex; flex-direction: column">
+<div data-img="img/07-sabonete-whitehaven" data-pos="center 46%" role="img" aria-label="Espaço para a imagem 07: sabonete Whitehaven" style="aspect-ratio: 4 / 5; background: linear-gradient(165deg, #EFF3F9, #C9D8EC); display: flex; align-items: flex-end; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 07 · 4:5</span></div>
+<div style="padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<span style="font-size: 13px; color: #5E6B70; white-space: nowrap">20°17′ S · 149°02′ E</span>
+<h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Whitehaven</h3>
+<span style="color: #4A565B">Ilhas Whitsunday, Austrália</span>
+<div style="border-top: 1px solid #E6E9EA; margin-top: 14px; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 400">Manteiga de illipê</span>
+<span style="color: #4A565B">Eucalipto-limão, alga marinha e sal</span>
+</div>
+<div class="buy">
+<button type="button" class="add"><span class="lbl">Adicionar ao carrinho</span></button>
+<div class="qty">
+<button type="button" class="dec" aria-label="Remover uma unidade de Whitehaven"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span class="count" aria-live="polite">1 no carrinho</span>
+<button type="button" class="inc" aria-label="Adicionar mais uma unidade de Whitehaven"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<!-- Origens -->
+<section id="origens" data-sec="origens" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 48px; margin-bottom: 40px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">De onde vem cada cor</h2>
+<p style="margin: 0; max-width: 440px; color: #4A565B">Antes de cada barra existe uma fotografia, um horário do dia e uma paleta. É dela que partimos para misturar argilas e micas.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 16px">
+<figure style="margin: 0"><div data-img="img/08-praia-navagio" role="img" aria-label="Espaço para a imagem 08: praia de Navagio" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #E9F1F6, #BFE0DC); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 08</span></div><figcaption style="padding-top: 10px; font-size: 15px">Navagio, ao meio-dia</figcaption></figure>
+<figure style="margin: 0"><div data-img="img/09-praia-anse-source-dargent" role="img" aria-label="Espaço para a imagem 09: Anse Source d'Argent" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #F6ECE9, #CFE5E0); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 09</span></div><figcaption style="padding-top: 10px; font-size: 15px">Anse Source d’Argent, fim de tarde</figcaption></figure>
+<figure style="margin: 0"><div data-img="img/10-praia-pink-sands" role="img" aria-label="Espaço para a imagem 10: Pink Sands" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #E8F0F5, #F0C9CF); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 10</span></div><figcaption style="padding-top: 10px; font-size: 15px">Pink Sands, manhã cedo</figcaption></figure>
+<figure style="margin: 0"><div data-img="img/11-praia-baia-do-sancho" role="img" aria-label="Espaço para a imagem 11: Baía do Sancho" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #E5EFEA, #B9D6C4); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 11</span></div><figcaption style="padding-top: 10px; font-size: 15px">Baía do Sancho, vista da falésia</figcaption></figure>
+<figure style="margin: 0"><div data-img="img/12-praia-positano" role="img" aria-label="Espaço para a imagem 12: Positano" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #FBF1E6, #D7E3EF); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 12</span></div><figcaption style="padding-top: 10px; font-size: 15px">Positano, vista do mar</figcaption></figure>
+<figure style="margin: 0"><div data-img="img/13-praia-whitehaven" role="img" aria-label="Espaço para a imagem 13: Whitehaven" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 2 / 3; background: linear-gradient(180deg, #F3F6FA, #C9E4E6); display: flex; align-items: flex-end; justify-content: center; padding: 12px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 4px 8px">IMG 13</span></div><figcaption style="padding-top: 10px; font-size: 15px">Whitehaven, maré baixa</figcaption></figure>
+</div>
+</div>
+</section>
+
+<!-- Atelier -->
+<section id="atelier" data-sec="atelier" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 80px; align-items: center">
+<div data-img="img/14-atelier" role="img" aria-label="Espaço para a imagem 14: mãos cortando sabonete no atelier" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 4 / 5; background: linear-gradient(165deg, #FBF6F4, #E3CFC8); display: flex; align-items: flex-end; justify-content: center; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 14 · 4:5</span></div>
+<div style="display: flex; flex-direction: column; gap: 22px; max-width: 520px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">O atelier</h2>
+<p style="margin: 0; color: #4A565B">Trabalhamos em uma bancada só, com poucas pessoas e sem pressa. As manteigas são derretidas em fogo baixo, as camadas são vertidas uma a uma e cada bloco é cortado à mão, com fio de aço.</p>
+<p style="margin: 0; color: #4A565B">Toda barra sai do atelier com o número do lote e a data de corte. Quando um lote acaba, esperamos o próximo.</p>
+</div>
+</div>
+</section>
+
+<!-- Ritual -->
+<section id="ritual" data-sec="ritual" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 80px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 28px; max-width: 520px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">O ritual</h2>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 18px">
+<h3 style="margin: 0 0 6px; font-weight: 400; font-size: 17px">Água morna, mãos em concha</h3>
+<p style="margin: 0; color: #4A565B">Gire a barra entre as mãos até formar espuma e leve a espuma à pele, não a barra.</p>
+</div>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 18px">
+<h3 style="margin: 0 0 6px; font-weight: 400; font-size: 17px">Sempre seca entre um banho e outro</h3>
+<p style="margin: 0; color: #4A565B">Guarde sobre uma saboneteira com escoamento, longe do jato do chuveiro. Assim ela dura muito mais.</p>
+</div>
+<div style="border-top: 1px solid #CDC5BA; padding-top: 18px">
+<h3 style="margin: 0 0 6px; font-weight: 400; font-size: 17px">Uma praia por estação</h3>
+<p style="margin: 0; color: #4A565B">Alterne as barras conforme o clima: as cítricas no calor, as de cacau e baunilha nos meses frios.</p>
+</div>
+</div>
+<div data-img="img/15-ritual" role="img" aria-label="Espaço para a imagem 15: sabonete em saboneteira de travertino" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 3 / 4; background: linear-gradient(165deg, #F3F6FA, #D3E3EA); display: flex; align-items: flex-end; justify-content: center; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 15 · 3:4</span></div>
+</div>
+</section>
+
+<!-- Coffret -->
+<section id="coffret" data-sec="coffret" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 80px; align-items: center">
+<div data-img="img/16-coffret" role="img" aria-label="Espaço para a imagem 16: coffret com as seis barras" style="border-radius: 999px 999px 0 0; overflow: hidden; aspect-ratio: 1 / 1; background: linear-gradient(160deg, #F6F1EC, #CFE1E2); display: flex; align-items: flex-end; justify-content: center; padding: 16px"><span class="chip" style="font-size: 13px; color: #3F4B50; background: rgba(255,255,255,0.7); padding: 5px 10px">IMG 16 · 1:1</span></div>
+<div style="display: flex; flex-direction: column; gap: 22px; max-width: 520px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">Coffret Litorais</h2>
+<p style="margin: 0; color: #4A565B">As seis praias juntas, numa caixa de carvalho claro forrada de linho. Cada barra vem com um cartão impresso com a coordenada e a história do lugar.</p>
+<p style="margin: 0; color: #4A565B">Fazemos gravação de iniciais na tampa e entrega com hora marcada.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+<span style="color: #4A565B">Sob encomenda, pelo atendimento privado logo abaixo.</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Concierge -->
+<section id="concierge" data-sec="concierge" style="padding: clamp(64px, 8vw, 120px) max(5vw, 20px)">
+<div style="background: rgba(255,255,255,0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding: clamp(28px, 4vw, 64px); max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 80px">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 480px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05">Atendimento privado</h2>
+<p style="margin: 0; color: #4A565B">Não vendemos em lojas. Cada pedido é conversado com nosso concierge, que acompanha a encomenda do lote à entrega.</p>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 16px">
+<span>WhatsApp [número]</span>
+<span>[e-mail de atendimento]</span>
+<span style="color: #5E6B70">Segunda a sábado, das 10h às 19h</span>
+</div>
+</div>
+<form style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="c-nome" style="font-size: 14px; color: #4A565B">Nome</label>
+<input id="c-nome" type="text" autocomplete="name" style="font: inherit; font-size: 16px; color: #2E3A40; border: 0; border-bottom: 1px solid #9AA6AA; padding: 10px 0; background: transparent">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="c-contato" style="font-size: 14px; color: #4A565B">Telefone ou e-mail</label>
+<input id="c-contato" type="text" autocomplete="email" style="font: inherit; font-size: 16px; color: #2E3A40; border: 0; border-bottom: 1px solid #9AA6AA; padding: 10px 0; background: transparent">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="c-interesse" style="font-size: 14px; color: #4A565B">Interesse</label>
+<select id="c-interesse" style="font: inherit; font-size: 16px; color: #2E3A40; border: 0; border-bottom: 1px solid #9AA6AA; padding: 10px 0; background: transparent">
+<option>Coffret Litorais</option>
+<option>Barras avulsas</option>
+<option>Presentes corporativos</option>
+<option>Visita ao atelier</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="c-msg" style="font-size: 14px; color: #4A565B">Mensagem</label>
+<textarea id="c-msg" rows="3" style="font: inherit; font-size: 16px; color: #2E3A40; border: 0; border-bottom: 1px solid #9AA6AA; padding: 10px 0; background: transparent; resize: vertical"></textarea>
+</div>
+<p class="cart-sum" aria-live="polite" style="margin: 0; font-size: 15px; color: #4A565B">Seu carrinho está vazio.</p>
+<button type="button" style="align-self: flex-start; min-height: 48px; padding: 0 34px; background: #2E3A40; color: #FFFFFF; border: 0; font: inherit; font-size: 15px; font-weight: 400; letter-spacing: 0.04em; cursor: pointer">Pedir contato</button>
+</form>
+</div>
+</section>
+
+<!-- Rodapé -->
+<footer style="background: #2E3A40; color: #E9EEF0; padding: 56px max(5vw, 20px)">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px 48px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 16px"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34C8 19.5 19 10.5 32.5 11C47 11.5 56.5 21 56 33.5C55.5 47 45 54.5 31.5 54C17.5 53.5 8 47 8 34Z"></path><text x="32" y="33.5" text-anchor="middle" dominant-baseline="central" font-family="Cormorant Garamond, Georgia, serif" font-weight="300" font-size="29" fill="#FFFFFF" stroke="none">E</text></svg><span aria-label="Ekloge" style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: 34px; line-height: 1; letter-spacing: 0.3em">EKLOGE</span></span>
+<span style="font-size: 14px; color: #C3CDD1">Artesania para o banho, feita à mão no Brasil</span>
+</div>
+<nav aria-label="Rodapé" style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px">
+<span style="color: #C3CDD1">Instagram [@perfil]</span>
+</nav>
+</div>
+</footer>
+
+</div>
+<!-- Navegação lateral -->
+<nav class="rail" aria-label="Seções">
+<span class="track" aria-hidden="true"><span class="fill"></span><span class="bead"></span></span>
+<a class="dot" href="#inicio" aria-label="Início" title="Início"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"></path><path d="M7 17a5 5 0 0 1 10 0"></path><path d="M12 6v3"></path><path d="M5.6 9.6 7 11"></path><path d="M18.4 9.6 17 11"></path></svg></span></span></a>
+<a class="dot" href="#manifesto" aria-label="Manifesto" title="Manifesto"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"></path><path d="M5 19l8-8"></path></svg></span></span></a>
+<a class="dot" href="#colecao" aria-label="Coleção" title="Coleção"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="5"></rect><circle cx="16.5" cy="4.5" r="1.3"></circle><circle cx="12.5" cy="3.8" r="0.8"></circle></svg></span></span></a>
+<a class="dot" href="#origens" aria-label="Origens" title="Origens"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg></span></span></a>
+<a class="dot" href="#atelier" aria-label="Atelier" title="Atelier"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8"></path><path d="M9 4v3l-3 3v9h12v-9l-3-3V4"></path><path d="M6 13h12"></path></svg></span></span></a>
+<a class="dot" href="#ritual" aria-label="Ritual" title="Ritual"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"></path></svg></span></span></a>
+<a class="dot" href="#coffret" aria-label="Coffret" title="Coffret"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11"></rect><path d="M3 9h18"></path><path d="M12 9v11"></path><path d="M12 9C10 5 6 5 6 7.5S12 9 12 9z"></path><path d="M12 9c2-4 6-4 6-1.5S12 9 12 9z"></path></svg></span></span></a>
+<a class="dot" href="#concierge" aria-label="Atendimento privado" title="Atendimento privado"><span class="pin"><span class="pin-on"></span></span><span class="ring"><span class="core"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="1"></rect><path d="m4 7 8 6 8-6"></path></svg></span></span></a>
+</nav>
+
+</div>
+<script>
+(function () {
+  var doc = document.documentElement;
+var clamp = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
+var st = { cur: 0, target: 0, raf: 0, idle: 0 };
+var rail = function () { return document.querySelector('.rail'); };
+var measure = function () {
+  var se = document.scrollingElement || doc;
+  var max = se.scrollHeight - window.innerHeight;
+  var p = max > 0 ? clamp(se.scrollTop / max) : 0;
+  doc.style.setProperty('--sky', p.toFixed(4));
+  doc.style.setProperty('--sea', clamp((p - 0.06) / 0.34).toFixed(4));
+  doc.style.setProperty('--sand', clamp((p - 0.52) / 0.36).toFixed(4));
+  var els = document.querySelectorAll('[data-sec]');
+  var y = se.scrollTop, n = els.length, pts = [], c = 0;
+  for (var i = 0; i < n; i++) { pts.push(i === 0 ? 0 : Math.min(max, els[i].getBoundingClientRect().top + y - window.innerHeight * 0.3)); }
+  for (var k = 0; k < n; k++) {
+    if (y >= pts[k]) { c = k + (k < n - 1 ? clamp((y - pts[k]) / Math.max(1, pts[k + 1] - pts[k])) : 0); }
+  }
+  st.target = Math.min(c, n - 1);
+};
+var paint = function () {
+  st.raf = 0;
+  measure();
+  st.cur += (st.target - st.cur) * 0.2;
+  if (Math.abs(st.target - st.cur) < 0.002) { st.cur = st.target; }
+  doc.style.setProperty('--c', st.cur.toFixed(4));
+  var r = rail();
+  if (r) {
+    var dots = r.querySelectorAll('.dot'), near = Math.round(st.cur);
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      d.style.setProperty('--t', clamp((0.8 - Math.abs(st.cur - i)) / 0.5).toFixed(3));
+      d.style.setProperty('--a', clamp((st.cur - i) / 0.3 + 1).toFixed(3));
+      if (i === near) { d.setAttribute('aria-current', 'true'); } else { d.removeAttribute('aria-current'); }
+    }
+  }
+  if (st.cur !== st.target) { st.raf = requestAnimationFrame(paint); }
+};
+var onScroll = function () {
+  var r = rail();
+  if (r) { r.classList.add('moving'); }
+  clearTimeout(st.idle);
+  st.idle = setTimeout(function () { var r2 = rail(); if (r2) { r2.classList.remove('moving'); } }, 260);
+  if (!st.raf) { st.raf = requestAnimationFrame(paint); }
+};
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  // Imagens: procura img/<nome>.jpg, .png ou .webp; sem arquivo, fica o degradê.
+  function load(base, ok) {
+    var exts = ['jpg', 'png', 'webp', 'jpeg'], i = 0;
+    (function next() {
+      if (i >= exts.length) { return; }
+      var url = base + '.' + exts[i++], im = new Image();
+      im.onload = function () { ok(url); };
+      im.onerror = next;
+      im.src = url;
+    })();
+  }
+  document.querySelectorAll('[data-img]').forEach(function (el) {
+    load(el.getAttribute('data-img'), function (url) {
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = el.getAttribute('data-pos') || 'center';
+      el.classList.add('has-img');
+    });
+  });
+  document.querySelectorAll('[data-layer]').forEach(function (el) {
+    var base = el.getAttribute('data-layer');
+    load(base, function (url) {
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = el.getAttribute('data-pos') || 'center';
+      doc.classList.add(base.slice(4, 6) + '-ok');
+    });
+  });
+
+  // Carrinho: guarda as quantidades neste navegador e envia junto com o pedido.
+  var KEY = 'ekloge-carrinho', cart = {};
+  try { cart = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { cart = {}; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-sku]'));
+  var bag = document.querySelector('.bag'), bagN = document.querySelector('.bag-n'), sum = document.querySelector('.cart-sum');
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function cartText() {
+    return Object.keys(cart).filter(function (k) { return cart[k] > 0; }).map(function (k) { return cart[k] + ' × ' + k; }).join(', ');
+  }
+  function render(bump) {
+    var total = 0;
+    cards.forEach(function (c) {
+      var q = cart[c.getAttribute('data-sku')] || 0; total += q;
+      c.classList.toggle('in-cart', q > 0);
+      c.querySelector('.lbl').textContent = q > 0 ? 'No carrinho' : 'Adicionar ao carrinho';
+      c.querySelector('.count').textContent = q + ' no carrinho';
+    });
+    bagN.textContent = total;
+    bag.classList.toggle('has', total > 0);
+    bag.setAttribute('aria-label', total ? 'Carrinho com ' + total + (total === 1 ? ' item' : ' itens') : 'Carrinho vazio');
+    if (bump && total) { bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); }
+    sum.textContent = total ? 'No carrinho: ' + cartText() + '.' : 'Seu carrinho está vazio.';
+  }
+  function change(sku, d) {
+    cart[sku] = Math.max(0, Math.min(99, (cart[sku] || 0) + d));
+    if (!cart[sku]) { delete cart[sku]; }
+    save(); render(d > 0);
+  }
+  cards.forEach(function (c) {
+    var sku = c.getAttribute('data-sku');
+    c.querySelector('.add').addEventListener('click', function () { if (!cart[sku]) { change(sku, 1); } else { c.querySelector('.inc').focus(); } });
+    c.querySelector('.inc').addEventListener('click', function () { change(sku, 1); });
+    c.querySelector('.dec').addEventListener('click', function () {
+      change(sku, -1);
+      if (!cart[sku]) { c.querySelector('.add').focus(); }
+    });
+  });
+  render(false);
+
+  // Formulário: monta a mensagem para o WhatsApp do concierge.
+  var WHATSAPP = ''; // coloque aqui o número com DDI e DDD, só dígitos. Ex.: 5511999990000
+  var btn = document.querySelector('#concierge button');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      var itens = cartText();
+      var msg = 'Olá! Sou ' + v('c-nome') + ' (' + v('c-contato') + '). Interesse: ' + v('c-interesse') + '. ' + (itens ? 'Carrinho: ' + itens + '. ' : '') + v('c-msg');
+      if (WHATSAPP) { window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }
+      else { btn.textContent = 'Configure o WhatsApp no código'; }
+    });
+  }
+})();
+</script>
+</body>
+</html>
